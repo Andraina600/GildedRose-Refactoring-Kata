@@ -12,6 +12,10 @@ final class GildedRose
 
     private const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 
+    private const MAX_QUALITY = 50;
+
+    private const MIN_QUALITY = 0;
+
     /**
      * @param Item[] $items
      */
@@ -24,25 +28,17 @@ final class GildedRose
     {
         foreach ($this->items as $item) {
             if ($item->name !== self::AGED_BRIE && $item->name !== self::BACKSTAGE_PASSES) {
-                if ($item->quality > 0) {
-                    if ($item->name !== self::SULFURAS) {
-                        $item->quality = $item->quality - 1;
-                    }
+                if ($item->name !== self::SULFURAS) {
+                    $this->decreaseQuality($item);
                 }
             } else {
-                if ($item->quality < 50) {
-                    $item->quality = $item->quality + 1;
-                    if ($item->name === self::BACKSTAGE_PASSES) {
-                        if ($item->sellIn < 11) {
-                            if ($item->quality < 50) {
-                                $item->quality = $item->quality + 1;
-                            }
-                        }
-                        if ($item->sellIn < 6) {
-                            if ($item->quality < 50) {
-                                $item->quality = $item->quality + 1;
-                            }
-                        }
+                $this->increaseQuality($item);
+                if ($item->name === self::BACKSTAGE_PASSES) {
+                    if ($item->sellIn < 11) {
+                        $this->increaseQuality($item);
+                    }
+                    if ($item->sellIn < 6) {
+                        $this->increaseQuality($item);
                     }
                 }
             }
@@ -54,20 +50,30 @@ final class GildedRose
             if ($item->sellIn < 0) {
                 if ($item->name !== self::AGED_BRIE) {
                     if ($item->name !== self::BACKSTAGE_PASSES) {
-                        if ($item->quality > 0) {
-                            if ($item->name !== self::SULFURAS) {
-                                $item->quality = $item->quality - 1;
-                            }
+                        if ($item->name !== self::SULFURAS) {
+                            $this->decreaseQuality($item);
                         }
                     } else {
-                        $item->quality = $item->quality - $item->quality;
+                        $item->quality = self::MIN_QUALITY;
                     }
                 } else {
-                    if ($item->quality < 50) {
-                        $item->quality = $item->quality + 1;
-                    }
+                    $this->increaseQuality($item);
                 }
             }
+        }
+    }
+
+    private function increaseQuality(Item $item): void
+    {
+        if ($item->quality < self::MAX_QUALITY) {
+            $item->quality = $item->quality + 1;
+        }
+    }
+
+    private function decreaseQuality(Item $item): void
+    {
+        if ($item->quality > self::MIN_QUALITY) {
+            $item->quality = $item->quality - 1;
         }
     }
 }
