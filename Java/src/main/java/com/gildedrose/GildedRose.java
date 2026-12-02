@@ -21,42 +21,51 @@ class GildedRose {
     }
 
     private static void updateItem(Item item) {
-        if (!item.name.equals(AGED_BRIE)
-                && !item.name.equals(BACKSTAGE_PASSES)) {
-            if (!item.name.equals(SULFURAS)) {
-                decreaseQuality(item);
-            }
+        if (item.name.equals(SULFURAS)) {
+            return; // legendary item: never sold, never changes
+        }
+
+        if (item.name.equals(AGED_BRIE)) {
+            updateAgedBrie(item);
+        } else if (item.name.equals(BACKSTAGE_PASSES)) {
+            updateBackstagePasses(item);
         } else {
+            updateNormalItem(item);
+        }
+    }
+
+    private static void updateAgedBrie(Item item) {
+        increaseQuality(item);
+        item.sellIn = item.sellIn - 1;
+        if (isExpired(item)) {
             increaseQuality(item);
-
-            if (item.name.equals(BACKSTAGE_PASSES)) {
-                if (item.sellIn < 11) {
-                    increaseQuality(item);
-                }
-
-                if (item.sellIn < 6) {
-                    increaseQuality(item);
-                }
-            }
         }
+    }
 
-        if (!item.name.equals(SULFURAS)) {
-            item.sellIn = item.sellIn - 1;
+    private static void updateBackstagePasses(Item item) {
+        increaseQuality(item);
+        if (item.sellIn <= 10) {
+            increaseQuality(item);
         }
+        if (item.sellIn <= 5) {
+            increaseQuality(item);
+        }
+        item.sellIn = item.sellIn - 1;
+        if (isExpired(item)) {
+            item.quality = MIN_QUALITY;
+        }
+    }
 
-        if (item.sellIn < 0) {
-            if (!item.name.equals(AGED_BRIE)) {
-                if (!item.name.equals(BACKSTAGE_PASSES)) {
-                    if (!item.name.equals(SULFURAS)) {
-                        decreaseQuality(item);
-                    }
-                } else {
-                    item.quality = MIN_QUALITY;
-                }
-            } else {
-                increaseQuality(item);
-            }
+    private static void updateNormalItem(Item item) {
+        decreaseQuality(item);
+        item.sellIn = item.sellIn - 1;
+        if (isExpired(item)) {
+            decreaseQuality(item);
         }
+    }
+
+    private static boolean isExpired(Item item) {
+        return item.sellIn < 0;
     }
 
     private static void increaseQuality(Item item) {
