@@ -5,9 +5,6 @@ class GildedRose {
     private static final String BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert";
     private static final String SULFURAS = "Sulfuras, Hand of Ragnaros";
 
-    private static final int MAX_QUALITY = 50;
-    private static final int MIN_QUALITY = 0;
-
     Item[] items;
 
     public GildedRose(Item[] items) {
@@ -35,48 +32,32 @@ class GildedRose {
     }
 
     private static void updateAgedBrie(Item item) {
-        increaseQuality(item);
-        item.sellIn = item.sellIn - 1;
-        if (isExpired(item)) {
-            increaseQuality(item);
+        ItemUpdater.increaseQuality(item);
+        ItemUpdater.decreaseSellIn(item);
+        if (ItemUpdater.isExpired(item)) {
+            ItemUpdater.increaseQuality(item);
         }
     }
 
     private static void updateBackstagePasses(Item item) {
-        increaseQuality(item);
+        ItemUpdater.increaseQuality(item);
         if (item.sellIn <= 10) {
-            increaseQuality(item);
+            ItemUpdater.increaseQuality(item);
         }
         if (item.sellIn <= 5) {
-            increaseQuality(item);
+            ItemUpdater.increaseQuality(item);
         }
-        item.sellIn = item.sellIn - 1;
-        if (isExpired(item)) {
-            item.quality = MIN_QUALITY;
+        ItemUpdater.decreaseSellIn(item);
+        if (ItemUpdater.isExpired(item)) {
+            item.quality = ItemUpdater.MIN_QUALITY;
         }
     }
 
     private static void updateNormalItem(Item item) {
-        decreaseQuality(item);
-        item.sellIn = item.sellIn - 1;
-        if (isExpired(item)) {
-            decreaseQuality(item);
-        }
-    }
-
-    private static boolean isExpired(Item item) {
-        return item.sellIn < 0;
-    }
-
-    private static void increaseQuality(Item item) {
-        if (item.quality < MAX_QUALITY) {
-            item.quality = item.quality + 1;
-        }
-    }
-
-    private static void decreaseQuality(Item item) {
-        if (item.quality > MIN_QUALITY) {
-            item.quality = item.quality - 1;
+        ItemUpdater.decreaseQuality(item);
+        ItemUpdater.decreaseSellIn(item);
+        if (ItemUpdater.isExpired(item)) {
+            ItemUpdater.decreaseQuality(item);
         }
     }
 }
