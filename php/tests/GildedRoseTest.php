@@ -16,6 +16,8 @@ class GildedRoseTest extends TestCase
 
     private const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
 
+    private const CONJURED_MANA_CAKE = 'Conjured Mana Cake';
+
     /**
      * @dataProvider normalItemProvider
      */
@@ -100,6 +102,33 @@ class GildedRoseTest extends TestCase
             'drops to 0 after the concert' => [0, 20, -1, 0],
             'quality is never more than 50' => [5, 49, 4, 50],
             'quality is capped at 50 with a double increase' => [10, 49, 9, 50],
+        ];
+    }
+
+    /**
+     * @dataProvider conjuredItemProvider
+     */
+    public function testConjuredItem(
+        string $name,
+        int $sellIn,
+        int $quality,
+        int $expectedSellIn,
+        int $expectedQuality
+    ): void {
+        $this->assertItemAfterOneDay($name, $sellIn, $quality, $expectedSellIn, $expectedQuality);
+    }
+
+    /**
+     * @return array<string, array{string, int, int, int, int}> [name, sellIn, quality, expectedSellIn, expectedQuality]
+     */
+    public static function conjuredItemProvider(): array
+    {
+        return [
+            'degrades twice as fast as normal items' => [self::CONJURED_MANA_CAKE, 3, 6, 2, 4],
+            'degrades four times as fast once the sell by date has passed' => [self::CONJURED_MANA_CAKE, 0, 6, -1, 2],
+            'quality is never negative' => [self::CONJURED_MANA_CAKE, 5, 1, 4, 0],
+            'quality is never negative when expired' => [self::CONJURED_MANA_CAKE, 0, 3, -1, 0],
+            'applies to any item whose name starts with "Conjured"' => ['Conjured Elixir', 3, 6, 2, 4],
         ];
     }
 
