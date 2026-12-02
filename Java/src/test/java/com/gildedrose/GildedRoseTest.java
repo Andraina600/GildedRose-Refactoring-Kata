@@ -10,6 +10,7 @@ class GildedRoseTest {
     private static final String AGED_BRIE = "Aged Brie";
     private static final String SULFURAS = "Sulfuras, Hand of Ragnaros";
     private static final String BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert";
+    private static final String CONJURED_MANA_CAKE = "Conjured Mana Cake";
 
     /** Runs one day of updates on a single item and returns it. */
     private static Item updateOneDay(String name, int sellIn, int quality) {
@@ -132,6 +133,35 @@ class GildedRoseTest {
         @Test
         void qualityIsCappedAtFiftyWithDoubleIncrease() {
             assertItem(updateOneDay(BACKSTAGE_PASSES, 10, 49), 9, 50);
+        }
+    }
+
+    @Nested
+    class ConjuredItem {
+
+        @Test
+        void degradesTwiceAsFastAsNormalItems() {
+            assertItem(updateOneDay(CONJURED_MANA_CAKE, 3, 6), 2, 4);
+        }
+
+        @Test
+        void degradesFourTimesAsFastOnceSellByDateHasPassed() {
+            assertItem(updateOneDay(CONJURED_MANA_CAKE, 0, 6), -1, 2);
+        }
+
+        @Test
+        void qualityIsNeverNegative() {
+            assertItem(updateOneDay(CONJURED_MANA_CAKE, 5, 1), 4, 0);
+        }
+
+        @Test
+        void qualityIsNeverNegativeWhenExpired() {
+            assertItem(updateOneDay(CONJURED_MANA_CAKE, 0, 3), -1, 0);
+        }
+
+        @Test
+        void appliesToAnyItemWhoseNameStartsWithConjured() {
+            assertItem(updateOneDay("Conjured Elixir", 3, 6), 2, 4);
         }
     }
 
