@@ -27,38 +27,43 @@ final class GildedRose
     public function updateQuality(): void
     {
         foreach ($this->items as $item) {
-            if ($item->name !== self::AGED_BRIE && $item->name !== self::BACKSTAGE_PASSES) {
-                if ($item->name !== self::SULFURAS) {
-                    $this->decreaseQuality($item);
+            $this->updateItem($item);
+        }
+    }
+
+    private function updateItem(Item $item): void
+    {
+        if ($item->name !== self::AGED_BRIE && $item->name !== self::BACKSTAGE_PASSES) {
+            if ($item->name !== self::SULFURAS) {
+                $this->decreaseQuality($item);
+            }
+        } else {
+            $this->increaseQuality($item);
+            if ($item->name === self::BACKSTAGE_PASSES) {
+                if ($item->sellIn < 11) {
+                    $this->increaseQuality($item);
+                }
+                if ($item->sellIn < 6) {
+                    $this->increaseQuality($item);
+                }
+            }
+        }
+
+        if ($item->name !== self::SULFURAS) {
+            $item->sellIn = $item->sellIn - 1;
+        }
+
+        if ($item->sellIn < 0) {
+            if ($item->name !== self::AGED_BRIE) {
+                if ($item->name !== self::BACKSTAGE_PASSES) {
+                    if ($item->name !== self::SULFURAS) {
+                        $this->decreaseQuality($item);
+                    }
+                } else {
+                    $item->quality = self::MIN_QUALITY;
                 }
             } else {
                 $this->increaseQuality($item);
-                if ($item->name === self::BACKSTAGE_PASSES) {
-                    if ($item->sellIn < 11) {
-                        $this->increaseQuality($item);
-                    }
-                    if ($item->sellIn < 6) {
-                        $this->increaseQuality($item);
-                    }
-                }
-            }
-
-            if ($item->name !== self::SULFURAS) {
-                $item->sellIn = $item->sellIn - 1;
-            }
-
-            if ($item->sellIn < 0) {
-                if ($item->name !== self::AGED_BRIE) {
-                    if ($item->name !== self::BACKSTAGE_PASSES) {
-                        if ($item->name !== self::SULFURAS) {
-                            $this->decreaseQuality($item);
-                        }
-                    } else {
-                        $item->quality = self::MIN_QUALITY;
-                    }
-                } else {
-                    $this->increaseQuality($item);
-                }
             }
         }
     }
