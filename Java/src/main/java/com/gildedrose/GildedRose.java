@@ -19,45 +19,13 @@ class GildedRose {
 
     private static void updateItem(Item item) {
         if (item.name.equals(SULFURAS)) {
-            return; // legendary item: never sold, never changes
-        }
-
-        if (item.name.equals(AGED_BRIE)) {
-            updateAgedBrie(item);
+            new LegendaryItemUpdater().update(item);
+        } else if (item.name.equals(AGED_BRIE)) {
+            new AgedBrieUpdater().update(item);
         } else if (item.name.equals(BACKSTAGE_PASSES)) {
-            updateBackstagePasses(item);
+            new BackstagePassesUpdater().update(item);
         } else {
-            updateNormalItem(item);
-        }
-    }
-
-    private static void updateAgedBrie(Item item) {
-        ItemUpdater.increaseQuality(item);
-        ItemUpdater.decreaseSellIn(item);
-        if (ItemUpdater.isExpired(item)) {
-            ItemUpdater.increaseQuality(item);
-        }
-    }
-
-    private static void updateBackstagePasses(Item item) {
-        ItemUpdater.increaseQuality(item);
-        if (item.sellIn <= 10) {
-            ItemUpdater.increaseQuality(item);
-        }
-        if (item.sellIn <= 5) {
-            ItemUpdater.increaseQuality(item);
-        }
-        ItemUpdater.decreaseSellIn(item);
-        if (ItemUpdater.isExpired(item)) {
-            item.quality = ItemUpdater.MIN_QUALITY;
-        }
-    }
-
-    private static void updateNormalItem(Item item) {
-        ItemUpdater.decreaseQuality(item);
-        ItemUpdater.decreaseSellIn(item);
-        if (ItemUpdater.isExpired(item)) {
-            ItemUpdater.decreaseQuality(item);
+            new NormalItemUpdater().update(item);
         }
     }
 }
