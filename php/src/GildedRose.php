@@ -33,39 +33,60 @@ final class GildedRose
 
     private function updateItem(Item $item): void
     {
-        if ($item->name !== self::AGED_BRIE && $item->name !== self::BACKSTAGE_PASSES) {
-            if ($item->name !== self::SULFURAS) {
-                $this->decreaseQuality($item);
-            }
+        if ($item->name === self::SULFURAS) {
+            return; // legendary item: never sold, never changes
+        }
+
+        if ($item->name === self::AGED_BRIE) {
+            $this->updateAgedBrie($item);
+        } elseif ($item->name === self::BACKSTAGE_PASSES) {
+            $this->updateBackstagePasses($item);
         } else {
+            $this->updateNormalItem($item);
+        }
+    }
+
+    private function updateAgedBrie(Item $item): void
+    {
+        $this->increaseQuality($item);
+        $this->decreaseSellIn($item);
+        if ($this->isExpired($item)) {
             $this->increaseQuality($item);
-            if ($item->name === self::BACKSTAGE_PASSES) {
-                if ($item->sellIn < 11) {
-                    $this->increaseQuality($item);
-                }
-                if ($item->sellIn < 6) {
-                    $this->increaseQuality($item);
-                }
-            }
         }
+    }
 
-        if ($item->name !== self::SULFURAS) {
-            $item->sellIn = $item->sellIn - 1;
+    private function updateBackstagePasses(Item $item): void
+    {
+        $this->increaseQuality($item);
+        if ($item->sellIn <= 10) {
+            $this->increaseQuality($item);
         }
+        if ($item->sellIn <= 5) {
+            $this->increaseQuality($item);
+        }
+        $this->decreaseSellIn($item);
+        if ($this->isExpired($item)) {
+            $item->quality = self::MIN_QUALITY;
+        }
+    }
 
-        if ($item->sellIn < 0) {
-            if ($item->name !== self::AGED_BRIE) {
-                if ($item->name !== self::BACKSTAGE_PASSES) {
-                    if ($item->name !== self::SULFURAS) {
-                        $this->decreaseQuality($item);
-                    }
-                } else {
-                    $item->quality = self::MIN_QUALITY;
-                }
-            } else {
-                $this->increaseQuality($item);
-            }
+    private function updateNormalItem(Item $item): void
+    {
+        $this->decreaseQuality($item);
+        $this->decreaseSellIn($item);
+        if ($this->isExpired($item)) {
+            $this->decreaseQuality($item);
         }
+    }
+
+    private function decreaseSellIn(Item $item): void
+    {
+        $item->sellIn = $item->sellIn - 1;
+    }
+
+    private function isExpired(Item $item): bool
+    {
+        return $item->sellIn < 0;
     }
 
     private function increaseQuality(Item $item): void
