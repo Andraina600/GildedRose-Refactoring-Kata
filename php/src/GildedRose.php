@@ -6,6 +6,7 @@ namespace GildedRose;
 
 use GildedRose\ItemUpdater\AgedBrieUpdater;
 use GildedRose\ItemUpdater\BackstagePassesUpdater;
+use GildedRose\ItemUpdater\ItemUpdater;
 use GildedRose\ItemUpdater\LegendaryItemUpdater;
 use GildedRose\ItemUpdater\NormalItemUpdater;
 
@@ -28,20 +29,17 @@ final class GildedRose
     public function updateQuality(): void
     {
         foreach ($this->items as $item) {
-            $this->updateItem($item);
+            $this->updaterFor($item)->update($item);
         }
     }
 
-    private function updateItem(Item $item): void
+    private function updaterFor(Item $item): ItemUpdater
     {
-        if ($item->name === self::SULFURAS) {
-            (new LegendaryItemUpdater())->update($item);
-        } elseif ($item->name === self::AGED_BRIE) {
-            (new AgedBrieUpdater())->update($item);
-        } elseif ($item->name === self::BACKSTAGE_PASSES) {
-            (new BackstagePassesUpdater())->update($item);
-        } else {
-            (new NormalItemUpdater())->update($item);
-        }
+        return match ($item->name) {
+            self::SULFURAS => new LegendaryItemUpdater(),
+            self::AGED_BRIE => new AgedBrieUpdater(),
+            self::BACKSTAGE_PASSES => new BackstagePassesUpdater(),
+            default => new NormalItemUpdater(),
+        };
     }
 }
